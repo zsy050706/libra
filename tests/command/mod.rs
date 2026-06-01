@@ -285,3 +285,4 @@ mod tag_test;
 #[cfg(all(unix, feature = "worktree-fuse"))]
 mod worktree_fuse_test;
 mod worktree_test;
+mod stats_test;

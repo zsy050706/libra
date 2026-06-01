@@ -18,6 +18,8 @@ use crate::{
         output::OutputConfig,
     },
 };
+use crate::command::stats;
+
 
 const ROOT_AFTER_HELP: &str = "\
 Help Topics:
@@ -244,6 +246,8 @@ enum Commands {
     Worktree(command::worktree::WorktreeArgs),
     #[command(about = "Cloud backup and restore operations (D1/R2)")]
     Cloud(command::cloud::CloudArgs),
+    #[command(about = "Statistics of files in working directory")]
+    Stats(stats::StatsArgs),
 
     // other hidden commands
     #[command(about = "Provide content, type or size info for repository objects")]
@@ -535,7 +539,7 @@ fn repo_not_found_error() -> CliError {
 
 fn command_preflight_storage(command: &Commands) -> CliResult<Option<std::path::PathBuf>> {
     match command {
-        Commands::Init(_) | Commands::Clone(_) | Commands::Open(_) => Ok(None),
+        Commands::Init(_) | Commands::Clone(_) | Commands::Open(_) | Commands::Stats(_) => Ok(None),
         // Config global/system scopes don't require a repository.
         Commands::Config(cfg) if cfg.global || cfg.system => Ok(None),
         Commands::Code(code_args) => {
@@ -740,6 +744,7 @@ pub async fn parse_async(args: Option<&[&str]>) -> CliResult<()> {
         Commands::Worktree(cmd_args) => command::worktree::execute_safe(cmd_args, &output).await?,
         Commands::Cloud(cmd_args) => command::cloud::execute_safe(cmd_args, &output).await?,
         Commands::Bisect(bisect_cmd) => command::bisect::execute_safe(bisect_cmd, &output).await?,
+        Commands::Stats(cmd_args) => stats::run(cmd_args, &output),
     }
 
     // Check for warnings when --exit-code-on-warning is active.
